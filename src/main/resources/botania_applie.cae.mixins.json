@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "nyonio.mixin.cae",
+  "refmap": "botania_applie.mixins.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "MixinCaeMechanicalManaMachines",
+    "MixinCaeManaImportBus",
+    "MixinCaeManaExportBus"
+  ],
+  "client": [],
+  "server": []
+}

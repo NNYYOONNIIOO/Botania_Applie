@@ -34,6 +34,11 @@ Botania Applie is a Minecraft 1.12.2 mod that deeply integrates Botania's mana s
     *   Right-click: Deposit item into network
 *   Supports special mana containers like Terra Shatterer
 
+### CrazyAE Integration
+
+*   When CrazyAE is installed, its Botania mechanical machines and Mana Import/Export Buses can access mana stored in Botania Applie's mana cells on the same ME network.
+*   The integration is limited to CrazyAE machine access points; it does not replace or patch AE2's global grid storage cache.
+
 ***
 
 ## Dependencies

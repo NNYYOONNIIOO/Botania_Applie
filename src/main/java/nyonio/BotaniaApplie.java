@@ -256,6 +256,9 @@ public class BotaniaApplie implements ILateMixinLoader
         if (Loader.isModLoaded("ae2fc") && Loader.isModLoaded("mekeng")) {
             configs.add("botania_applie.mekeng.mixins.json");
         }
+        if (Loader.isModLoaded("crazyae")) {
+            configs.add("botania_applie.cae.mixins.json");
+        }
         return configs;
     }
 }
