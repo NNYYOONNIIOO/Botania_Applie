@@ -18,6 +18,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.wrapper.CombinedInvWrapper;
+import nyonio.ae2.ManaNetworkAccess;
 import nyonio.item.ItemFluixPoolCard;
 
 import java.lang.reflect.Method;
@@ -194,7 +195,7 @@ public final class FluixPoolManaHelper {
 
     private static IMEInventory<nyonio.ae2.ManaStack> getInventory(Object target) {
         IStorageGrid storage = getStorage(target);
-        return storage == null ? null : storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+        return ManaNetworkAccess.getInventory(storage);
     }
 
     private static MachineSource getSource(Object target) {

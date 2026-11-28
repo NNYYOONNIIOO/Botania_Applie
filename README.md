@@ -36,8 +36,9 @@ Botania Applie is a Minecraft 1.12.2 mod that deeply integrates Botania's mana s
 
 ### CrazyAE Integration
 
-*   When CrazyAE is installed, its Botania mechanical machines and Mana Import/Export Buses can access mana stored in Botania Applie's mana cells on the same ME network.
-*   The integration is limited to CrazyAE machine access points; it does not replace or patch AE2's global grid storage cache.
+*   Botania Applie and CrazyAE mana cells are interoperable on the same ME network: Fluix Mana Pools, interface pool cards, wireless mana access and terminal container actions can read and write both kinds of cells, as can CrazyAE's Botania mechanical machines and Mana Import/Export Buses.
+*   Stored mana and available capacity include both cell types. Simulation never changes either cell, and real transfers only use the unfulfilled amount in the other channel.
+*   Each cell retains its native data format and remains mounted only once. The integration does not replace or patch AE2's global grid storage cache.
 
 ***
 

@@ -85,7 +85,12 @@ public final class CaeManaMonitorAdapter implements IMEMonitor<IAEItemStack> {
         if (manaMonitor != null && manaPrototype != null) {
             ManaStack mana = manaMonitor.getStorageList().getFirstItem();
             if (mana != null && mana.getStackSize() > 0) {
-                out.add(withAmount(manaPrototype, mana.getStackSize()));
+                IAEItemStack existing = out.findPrecise(manaPrototype);
+                long stored = existing == null ? 0 : Math.max(0, existing.getStackSize());
+                long addition = Math.min(mana.getStackSize(), Long.MAX_VALUE - stored);
+                if (addition > 0) {
+                    out.add(withAmount(manaPrototype, addition));
+                }
             }
         }
         return out;

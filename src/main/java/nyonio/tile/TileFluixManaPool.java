@@ -32,6 +32,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import nyonio.ae2.ManaNetworkAccess;
 import org.lwjgl.opengl.GL11;
 import vazkii.botania.api.BotaniaAPI;
 import vazkii.botania.api.internal.IManaBurst;
@@ -789,7 +790,7 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
             
             IGrid grid = node.getGrid();
             IStorageGrid storage = grid.getCache(IStorageGrid.class);
-            IMEInventory<nyonio.ae2.ManaStack> inventory = storage == null ? null : storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+            IMEInventory<nyonio.ae2.ManaStack> inventory = ManaNetworkAccess.getInventory(storage);
             if(inventory == null) {
                 cachedNetworkMana = 0;
                 cachedNetworkAvailable = 0;
@@ -1026,7 +1027,7 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
             
             IGrid grid = node.getGrid();
             IStorageGrid storage = grid.getCache(IStorageGrid.class);
-            IMEInventory<nyonio.ae2.ManaStack> inventory = storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+            IMEInventory<nyonio.ae2.ManaStack> inventory = ManaNetworkAccess.getInventory(storage);
             
             nyonio.ae2.ManaStack request = new nyonio.ae2.ManaStack(Integer.MAX_VALUE);
             nyonio.ae2.ManaStack extracted = inventory.extractItems(request, appeng.api.config.Actionable.SIMULATE, actionSource);
@@ -1051,7 +1052,7 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
             }
 
             IStorageGrid storage = node.getGrid().getCache(IStorageGrid.class);
-            IMEInventory<nyonio.ae2.ManaStack> inventory = storage == null ? null : storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+            IMEInventory<nyonio.ae2.ManaStack> inventory = ManaNetworkAccess.getInventory(storage);
             if(inventory == null) {
                 return 0;
             }
@@ -1077,7 +1078,7 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
             
             IGrid grid = node.getGrid();
             IStorageGrid storage = grid.getCache(IStorageGrid.class);
-            IMEInventory<nyonio.ae2.ManaStack> inventory = storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+            IMEInventory<nyonio.ae2.ManaStack> inventory = ManaNetworkAccess.getInventory(storage);
             
             nyonio.ae2.ManaStack toInsert = new nyonio.ae2.ManaStack(amount);
             nyonio.ae2.ManaStack remaining = inventory.injectItems(toInsert, appeng.api.config.Actionable.MODULATE, actionSource);
@@ -1103,7 +1104,7 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
             }
 
             IStorageGrid storage = node.getGrid().getCache(IStorageGrid.class);
-            IMEInventory<nyonio.ae2.ManaStack> inventory = storage == null ? null : storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+            IMEInventory<nyonio.ae2.ManaStack> inventory = ManaNetworkAccess.getInventory(storage);
             if(inventory == null) {
                 return 0;
             }
@@ -1128,7 +1129,7 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
             
             IGrid grid = node.getGrid();
             IStorageGrid storage = grid.getCache(IStorageGrid.class);
-            IMEInventory<nyonio.ae2.ManaStack> inventory = storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+            IMEInventory<nyonio.ae2.ManaStack> inventory = ManaNetworkAccess.getInventory(storage);
             
             nyonio.ae2.ManaStack request = new nyonio.ae2.ManaStack(amount);
             nyonio.ae2.ManaStack extracted = inventory.extractItems(request, appeng.api.config.Actionable.MODULATE, actionSource);
@@ -1151,7 +1152,7 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
             
             IGrid grid = node.getGrid();
             IStorageGrid storage = grid.getCache(IStorageGrid.class);
-            IMEInventory<nyonio.ae2.ManaStack> inventory = storage.getInventory(nyonio.ae2.ManaStorageChannel.INSTANCE);
+            IMEInventory<nyonio.ae2.ManaStack> inventory = ManaNetworkAccess.getInventory(storage);
             
             nyonio.ae2.ManaStack toInsert = new nyonio.ae2.ManaStack(amount);
             inventory.injectItems(toInsert, appeng.api.config.Actionable.MODULATE, actionSource);

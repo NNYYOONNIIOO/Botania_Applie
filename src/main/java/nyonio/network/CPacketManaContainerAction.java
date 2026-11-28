@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import nyonio.ae2.ManaStack;
-import nyonio.ae2.ManaStorageChannel;
+import nyonio.ae2.ManaNetworkAccess;
 import vazkii.botania.api.mana.IManaItem;
 
 import java.io.IOException;
@@ -93,7 +93,7 @@ public class CPacketManaContainerAction implements IMessage {
             if (space > 0) {
                 int manaToExtract = (int) Math.min(manaAmount, space);
                 ManaStack request = new ManaStack(manaToExtract);
-                ManaStack extracted = grid.getInventory(ManaStorageChannel.INSTANCE).extractItems(request, Actionable.MODULATE, source);
+                ManaStack extracted = ManaNetworkAccess.getInventory(grid).extractItems(request, Actionable.MODULATE, source);
                 
                 if (extracted != null && extracted.getStackSize() > 0) {
                     manaItem.addMana(heldItem, (int) extracted.getStackSize());
@@ -107,7 +107,7 @@ public class CPacketManaContainerAction implements IMessage {
             
             if (currentMana > 0) {
                 ManaStack toInject = new ManaStack(currentMana);
-                ManaStack leftover = grid.getInventory(ManaStorageChannel.INSTANCE).injectItems(toInject, Actionable.MODULATE, source);
+                ManaStack leftover = ManaNetworkAccess.getInventory(grid).injectItems(toInject, Actionable.MODULATE, source);
                 
                 long injected = currentMana - (leftover != null ? leftover.getStackSize() : 0);
                 
