@@ -67,6 +67,31 @@ public final class BotaniaManaInventoryAdapter implements IMEInventory<ManaStack
         return extracted == 0 ? null : new ManaStack(extracted);
     }
 
+    public long getStoredMana(IActionSource source) {
+        long stored = 0;
+        if (manaInventory != null) {
+            ManaStack nativeMana = manaInventory.extractItems(new ManaStack(Long.MAX_VALUE),
+                    Actionable.SIMULATE, source);
+            if (nativeMana != null) {
+                stored = Math.max(0, nativeMana.getStackSize());
+            }
+        }
+        if (caeInventory != null && manaPrototype != null) {
+            // A one-unit simulation checks AE2's extraction permissions, not the inventory
+            // total. CrazyAE cells use BasicCellInventory, whose per-call extraction is int-capped.
+            IAEItemStack readable = caeInventory.extractItems(toCaeStack(1), Actionable.SIMULATE, source);
+            if (readable != null && readable.getStackSize() > 0) {
+                IItemList<IAEItemStack> caeItems = caeInventory.getAvailableItems(
+                        caeInventory.getChannel().createList());
+                IAEItemStack caeMana = caeItems.findPrecise(manaPrototype);
+                if (caeMana != null && caeMana.getStackSize() > 0) {
+                    stored += Math.min(caeMana.getStackSize(), Long.MAX_VALUE - stored);
+                }
+            }
+        }
+        return stored;
+    }
+
     @Override
     public IItemList<ManaStack> getAvailableItems(IItemList<ManaStack> out) {
         if (manaInventory != null) {

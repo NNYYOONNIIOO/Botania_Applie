@@ -800,10 +800,8 @@ public class TileFluixManaPool extends TileMod implements IManaPool, IManaCollec
                 return;
             }
             
-            // 查询当前魔力（extractItems SIMULATE，受Integer.MAX_VALUE上限）
-            nyonio.ae2.ManaStack request = new nyonio.ae2.ManaStack(Long.MAX_VALUE);
-            nyonio.ae2.ManaStack extracted = inventory.extractItems(request, appeng.api.config.Actionable.SIMULATE, actionSource);
-            cachedNetworkMana = extracted != null ? extracted.getStackSize() : 0;
+            // CAE 磁盘直接读取 long 库存，避免将单次抽取上限误认为总库存。
+            cachedNetworkMana = ManaNetworkAccess.getStoredMana(inventory, actionSource);
             
             // 查询可用空间（injectItems SIMULATE）
             nyonio.ae2.ManaStack toInsert = new nyonio.ae2.ManaStack(Long.MAX_VALUE);

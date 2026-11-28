@@ -7,6 +7,7 @@ import appeng.api.storage.IStorageChannel;
 import appeng.api.storage.data.IAEItemStack;
 import appeng.api.storage.data.IItemList;
 import net.minecraft.item.Item;
+import nyonio.ae2.ManaNetworkAccess;
 import nyonio.ae2.ManaStack;
 import nyonio.ae2.ManaStorageChannel;
 import org.junit.Test;
@@ -18,8 +19,11 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** Stateful inventories verify conservation, not just that a monitor method was called. */
@@ -80,8 +84,7 @@ public class ManaStorageInteropTest {
     @Test
     public void poolStyleCapacityQueryIncludesBothCellTypesWithoutChangingThem() {
         Storage storage = new Storage(100, 25, 200, 75);
-        long stored = storage.botania.extractItems(new ManaStack(Long.MAX_VALUE),
-                Actionable.SIMULATE, storage.source).getStackSize();
+        long stored = ManaNetworkAccess.getStoredMana(storage.botania, storage.source);
         ManaStack rejected = storage.botania.injectItems(new ManaStack(Long.MAX_VALUE),
                 Actionable.SIMULATE, storage.source);
         long available = Long.MAX_VALUE - rejected.getStackSize();
@@ -192,6 +195,75 @@ public class ManaStorageInteropTest {
         assertEquals(20, storage.caeStored.get());
     }
 
+    @Test
+    public void caeDiskTotalsReadFullInventoryDespiteIntLimitedExtraction() {
+        long fullDiskMana = 17_179_869_168L;
+        Storage storage = new Storage(0, 0, fullDiskMana, fullDiskMana, Integer.MAX_VALUE);
+
+        assertEquals(Integer.MAX_VALUE, storage.botania.extractItems(new ManaStack(Long.MAX_VALUE),
+                Actionable.SIMULATE, storage.source).getStackSize());
+        assertEquals(fullDiskMana, ManaNetworkAccess.getStoredMana(storage.botania, storage.source));
+        assertEquals(fullDiskMana, storage.caeStored.get());
+        verify(storage.caeMonitor, never()).extractItems(any(IAEItemStack.class),
+                eq(Actionable.MODULATE), any(IActionSource.class));
+        verify(storage.caeMonitor, never()).injectItems(any(IAEItemStack.class),
+                eq(Actionable.MODULATE), any(IActionSource.class));
+    }
+
+    @Test
+    public void mixedDiskTotalsAndCapacityAreNotLimitedByCaeExtractionRate() {
+        long nativeMana = 41_957_492_928L;
+        long caeMana = 2 * 17_179_869_168L;
+        long nativeCapacity = 536_870_912_000L;
+        Storage storage = new Storage(nativeCapacity, nativeMana, caeMana, caeMana, 2L * Integer.MAX_VALUE);
+
+        long stored = ManaNetworkAccess.getStoredMana(storage.botania, storage.source);
+        ManaStack rejected = storage.botania.injectItems(new ManaStack(Long.MAX_VALUE),
+                Actionable.SIMULATE, storage.source);
+        long space = Long.MAX_VALUE - rejected.getStackSize();
+
+        assertEquals(76_317_231_264L, stored);
+        assertEquals(nativeCapacity + caeMana, stored + space);
+        assertEquals(nativeMana, storage.nativeStored.get());
+        assertEquals(caeMana, storage.caeStored.get());
+    }
+
+    @Test
+    public void storedManaQueryDoesNotBypassCaeExtractionPermissions() {
+        Storage storage = new Storage(100, 40, 20_000_000_000L, 17_179_869_168L, Integer.MAX_VALUE);
+        when(storage.caeMonitor.extractItems(any(IAEItemStack.class),
+                eq(Actionable.SIMULATE), any(IActionSource.class))).thenReturn(null);
+
+        assertEquals(40, ManaNetworkAccess.getStoredMana(storage.botania, storage.source));
+        verify(storage.caeMonitor, never()).getAvailableItems(any(IItemList.class));
+        assertEquals(17_179_869_168L, storage.caeStored.get());
+    }
+
+    @Test
+    public void directStoredManaQuerySaturatesWithoutOverflow() {
+        Storage storage = new Storage(Long.MAX_VALUE, Long.MAX_VALUE - 10, 100, 50, Integer.MAX_VALUE);
+
+        assertEquals(Long.MAX_VALUE, ManaNetworkAccess.getStoredMana(storage.botania, storage.source));
+        assertEquals(Long.MAX_VALUE - 10, storage.nativeStored.get());
+        assertEquals(50, storage.caeStored.get());
+    }
+
+    @Test
+    public void nativeStoredManaQueryRetainsItsOriginalPermissionChecks() {
+        Storage storage = new Storage(100, 40, 0, 0);
+        assertEquals(40, ManaNetworkAccess.getStoredMana(storage.nativeMonitor, storage.source));
+        when(storage.nativeMonitor.extractItems(any(ManaStack.class),
+                eq(Actionable.SIMULATE), any(IActionSource.class))).thenReturn(null);
+        assertEquals(0, ManaNetworkAccess.getStoredMana(storage.nativeMonitor, storage.source));
+        assertEquals(40, storage.nativeStored.get());
+    }
+
+    @Test
+    public void storedManaQueryHandlesAbsentInventoryOrSource() {
+        assertEquals(0, ManaNetworkAccess.getStoredMana(null, mock(IActionSource.class)));
+        assertEquals(0, ManaNetworkAccess.getStoredMana(mock(IMEMonitor.class), null));
+    }
+
     private static final class Storage {
         private final Item manaItem = mock(Item.class);
         private final IActionSource source = mock(IActionSource.class);
@@ -204,6 +276,11 @@ public class ManaStorageInteropTest {
         private final CaeManaMonitorAdapter cae;
 
         private Storage(long nativeCapacity, long nativeAmount, long caeCapacity, long caeAmount) {
+            this(nativeCapacity, nativeAmount, caeCapacity, caeAmount, Long.MAX_VALUE);
+        }
+
+        private Storage(long nativeCapacity, long nativeAmount, long caeCapacity, long caeAmount,
+                        long caeExtractionLimit) {
             nativeStored = new AtomicLong(nativeAmount);
             caeStored = new AtomicLong(caeAmount);
             when(caeChannel.createList()).thenAnswer(call -> itemList(manaItem));
@@ -243,7 +320,7 @@ public class ManaStorageInteropTest {
                     .thenAnswer(call -> {
                         IAEItemStack request = call.getArgument(0);
                         assertSame(manaItem, request.getItem());
-                        long amount = Math.min(request.getStackSize(), caeStored.get());
+                        long amount = Math.min(caeExtractionLimit, Math.min(request.getStackSize(), caeStored.get()));
                         if (call.getArgument(1) == Actionable.MODULATE) caeStored.addAndGet(-amount);
                         return amount == 0 ? null : stack(amount, manaItem);
                     });
